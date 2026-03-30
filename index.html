@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Quiz Coran</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f5f4f0;color:#1a1a1a;min-height:100vh;}
+.wrap{padding:1rem;max-width:1200px;margin:0 auto;}
+.card{background:#fff;border-radius:16px;border:1px solid #e5e3dd;padding:2rem;max-width:460px;margin:2.5rem auto;text-align:center;}
+.card h1{font-size:22px;font-weight:700;margin-bottom:.3rem;}
+.card h2{font-size:17px;font-weight:700;margin-bottom:.3rem;}
+.card p{font-size:13px;color:#888;margin-bottom:1.4rem;line-height:1.5;}
+.card-wide{background:#fff;border-radius:16px;border:1px solid #e5e3dd;padding:1.5rem;max-width:700px;margin:2rem auto;}
+.card-wide h2{font-size:17px;font-weight:700;margin-bottom:1rem;text-align:center;}
+.btn-primary{width:100%;padding:12px;border-radius:10px;border:none;background:#1a1a1a;color:#fff;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:10px;transition:background .15s;}
+.btn-primary:hover{background:#333;}
+.btn-primary:disabled{opacity:.4;cursor:default;}
+.btn-secondary{width:100%;padding:11px;border-radius:10px;border:1px solid #d0cdc6;background:#fff;color:#1a1a1a;font-size:14px;font-weight:600;cursor:pointer;transition:background .15s;margin-bottom:8px;}
+.btn-secondary:hover{background:#f0ede6;}
+.btn-sm{padding:7px 14px;border-radius:8px;border:1px solid #d0cdc6;background:#fff;font-size:12px;font-weight:600;cursor:pointer;color:#1a1a1a;}
+.btn-sm:hover{background:#f0ede6;}
+.btn-sm:disabled{opacity:.4;cursor:default;}
+.btn-green{padding:10px 24px;border-radius:10px;border:none;background:#1a6641;color:#fff;font-size:13px;font-weight:700;cursor:pointer;}
+.btn-green:hover{background:#145535;}
+.btn-green:disabled{opacity:.4;cursor:default;}
+.entry-btns{display:flex;flex-direction:column;gap:10px;margin-top:.5rem;}
+.entry-btn{padding:14px;border-radius:12px;border:1px solid #e0ddd6;background:#faf9f6;font-size:14px;font-weight:600;cursor:pointer;text-align:center;transition:background .15s;}
+.entry-btn:hover{background:#f0ede6;}
+.entry-btn .sub{font-size:11px;color:#aaa;font-weight:400;display:block;margin-top:2px;}
+.pin-dots{display:flex;justify-content:center;gap:10px;margin-bottom:1rem;}
+.pin-dot{width:40px;height:40px;border-radius:10px;border:1px solid #e0ddd6;background:#faf9f6;display:flex;align-items:center;justify-content:center;font-size:22px;}
+.pin-dot.filled{border-color:#888;background:#f0ede6;}
+.pin-pad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:200px;margin:0 auto 1rem;}
+.pin-key{padding:12px;border-radius:10px;border:1px solid #e0ddd6;background:#faf9f6;font-size:17px;cursor:pointer;color:#1a1a1a;}
+.pin-key:hover{background:#f0ede6;}
+.pin-error{font-size:12px;color:#c0392b;height:16px;margin-bottom:.5rem;}
+.inp{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #ddd;background:#faf9f6;font-size:14px;color:#1a1a1a;margin-bottom:1rem;outline:none;text-align:center;}
+.inp:focus{border-color:#888;}
+.sel{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #ddd;background:#faf9f6;font-size:14px;color:#1a1a1a;margin-bottom:1.2rem;}
+.tag{font-size:11px;padding:3px 9px;border-radius:99px;display:inline-block;}
+.tag-ready{background:#e6f9f0;color:#1a6641;border:1px solid #5ecb9a;}
+.tag-wait{background:#fff8e6;color:#a07020;border:1px solid #f5d97a;}
+.tag-ok{background:#e6f9f0;color:#1a6641;border:1px solid #5ecb9a;}
+.tag-ko{background:#fdecea;color:#8b1a1a;border:1px solid #f5a0a0;}
+.tag-ans{background:#f0f0f0;color:#444;border:1px solid #ddd;}
+.team-slot{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-radius:10px;background:#faf9f6;border:1px solid #eee;margin-bottom:8px;flex-wrap:wrap;gap:6px;}
+.slot-name{font-size:13px;font-weight:700;}
+.slot-code{font-size:12px;font-family:monospace;background:#f0ede6;padding:2px 8px;border-radius:6px;}
+.code-tbl{width:100%;border-collapse:collapse;margin-top:.5rem;}
+.code-tbl th{font-size:10px;color:#aaa;text-transform:uppercase;letter-spacing:.04em;padding:5px 8px;text-align:left;border-bottom:1px solid #eee;}
+.code-tbl td{padding:7px 8px;font-size:13px;border-bottom:1px solid #f5f5f5;}
+.code-pill{font-family:monospace;font-weight:700;font-size:15px;background:#f0ede6;padding:3px 12px;border-radius:6px;}
+.game-header{text-align:center;margin-bottom:.7rem;}
+.game-header h1{font-size:19px;font-weight:700;}
+.game-header .prog{font-size:12px;color:#888;margin-top:2px;}
+.timer-wrap{background:#eee;border-radius:99px;height:8px;margin-bottom:.5rem;overflow:hidden;}
+.timer-bar{height:8px;border-radius:99px;transition:width 1s linear,background .5s;}
+.timer-num{text-align:center;font-size:14px;font-weight:700;margin-bottom:.7rem;}
+.scores-bar{display:grid;gap:8px;margin-bottom:.8rem;}
+.sc-card{background:#fff;border-radius:12px;border:1px solid #e5e3dd;padding:.5rem .8rem;text-align:center;}
+.sc-card .scn{font-size:11px;font-weight:700;margin-bottom:1px;}
+.sc-card .scv{font-size:19px;font-weight:700;}
+.q-box{background:#fff;border-radius:14px;border:1px solid #e5e3dd;padding:1.1rem 1.4rem;margin-bottom:.8rem;text-align:center;}
+.q-num{font-size:10px;color:#aaa;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;}
+.q-text{font-size:14px;font-weight:700;line-height:1.6;}
+.proof-box{background:#f0faf5;border-radius:12px;border:1px solid #b0e0c8;padding:.9rem 1.1rem;margin-bottom:.8rem;font-size:12px;color:#1a4a30;line-height:1.6;}
+.teams-grid{display:grid;gap:8px;margin-bottom:.8rem;}
+.t-card{background:#fff;border-radius:13px;border:1px solid #e5e3dd;padding:.8rem;border-top:3px solid #ccc;}
+.t-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;}
+.t-name{font-size:13px;font-weight:700;}
+.t-score{font-size:12px;color:#888;}
+.mode-btn{width:100%;padding:9px 10px;border-radius:10px;border:1px solid #e0ddd6;background:#faf9f6;font-size:12px;cursor:pointer;text-align:left;color:#1a1a1a;margin-bottom:5px;}
+.mode-btn:hover{background:#f0ede6;}
+.mode-btn .pts{float:right;font-weight:700;}
+.mode-lbl{font-size:10px;padding:2px 7px;border-radius:99px;border:1px solid #e0ddd6;color:#888;margin-bottom:6px;display:inline-block;}
+.mode-confirm{background:#faf9f6;border-radius:10px;border:1px solid #eee;padding:9px 11px;text-align:center;}
+.mode-confirm p{font-size:12px;color:#444;margin-bottom:7px;}
+.confirm-row{display:flex;gap:7px;justify-content:center;}
+.btn-conf{padding:6px 16px;border-radius:8px;border:none;background:#1a1a1a;color:#fff;font-size:12px;font-weight:700;cursor:pointer;}
+.btn-canc{padding:6px 12px;border-radius:8px;border:1px solid #ccc;background:#fff;font-size:12px;cursor:pointer;color:#555;}
+.opt-btn{width:100%;padding:7px 10px;border-radius:10px;border:1px solid #e0ddd6;background:#faf9f6;font-size:12px;cursor:pointer;text-align:left;color:#1a1a1a;margin-bottom:4px;line-height:1.3;}
+.opt-btn:hover:not(:disabled){background:#f0ede6;}
+.opt-btn:disabled{cursor:default;opacity:.6;}
+.opt-btn.sel{background:#eef3ff;border-color:#b0c4f7;opacity:1;}
+.opt-btn.correct{background:#e6f9f0;border-color:#5ecb9a;color:#1a6641;opacity:1;font-weight:700;}
+.opt-btn.wrong{background:#fdecea;border-color:#f5a0a0;color:#8b1a1a;opacity:1;}
+.cash-inp{width:100%;padding:8px 10px;border-radius:10px;border:1px solid #e0ddd6;background:#faf9f6;font-size:13px;color:#1a1a1a;margin-bottom:5px;outline:none;}
+.cash-inp:focus{border-color:#888;}
+.cash-sub{width:100%;padding:7px;border-radius:10px;border:none;background:#1a1a1a;font-size:12px;cursor:pointer;color:#fff;font-weight:700;}
+.host-panel{background:#fff;border-radius:13px;border:1px solid #e5e3dd;padding:.9rem;margin-top:.7rem;}
+.host-panel h3{font-size:11px;font-weight:700;color:#888;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.7rem;}
+.h-row{display:flex;align-items:center;gap:7px;margin-bottom:6px;padding:8px 10px;background:#faf9f6;border-radius:9px;border:1px solid #eee;flex-wrap:wrap;}
+.h-mode{font-size:10px;color:#aaa;min-width:44px;text-transform:uppercase;}
+.h-team{font-size:12px;font-weight:700;min-width:75px;}
+.h-ans{font-size:12px;color:#333;flex:1;font-style:italic;}
+.h-inp{padding:4px 7px;font-size:12px;border-radius:7px;border:1px solid #ccc;background:#fff;color:#1a1a1a;width:130px;}
+.h-edit{padding:4px 8px;font-size:11px;border-radius:7px;border:1px solid #d0cdc6;background:#fff;cursor:pointer;color:#333;margin-left:3px;}
+.h-val{padding:4px 8px;font-size:11px;border-radius:7px;border:1px solid #5ecb9a;background:#e6f9f0;color:#1a6641;cursor:pointer;margin-left:3px;}
+.h-inv{padding:4px 8px;font-size:11px;border-radius:7px;border:1px solid #f5a0a0;background:#fdecea;color:#8b1a1a;cursor:pointer;margin-left:3px;}
+.h-correct{font-size:12px;color:#1a4a30;padding:7px 10px;background:#f0faf5;border-radius:8px;border:1px solid #b0e0c8;margin-bottom:.7rem;}
+.rev-area{text-align:center;margin-top:.8rem;padding-top:.8rem;border-top:1px solid #eee;}
+.rev-hint{font-size:11px;color:#aaa;margin-top:4px;}
+.timer-ctrl{display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:.6rem;}
+.timer-ctrl span{font-size:12px;color:#666;}
+.host-toggle{text-align:center;margin-top:.4rem;}
+.host-toggle button{font-size:11px;color:#bbb;background:none;border:none;cursor:pointer;text-decoration:underline;}
+.final-card{background:#fff;border-radius:14px;border:1px solid #e5e3dd;padding:2rem;max-width:480px;margin:2rem auto;text-align:center;}
+.final-card h2{font-size:20px;font-weight:700;margin-bottom:1.5rem;}
+.f-row{display:flex;align-items:center;justify-content:space-between;padding:12px 1rem;border-radius:10px;margin-bottom:7px;background:#faf9f6;border:1px solid #eee;}
+.f-rank{font-size:22px;min-width:34px;}
+.f-name{font-size:15px;font-weight:700;}
+.f-pts{font-size:13px;color:#666;}
+.conn-status{position:fixed;bottom:10px;right:10px;font-size:11px;padding:4px 10px;border-radius:99px;background:#f0faf5;color:#1a6641;border:1px solid #5ecb9a;}
+.conn-status.off{background:#fdecea;color:#8b1a1a;border-color:#f5a0a0;}
+@media(max-width:680px){.teams-grid{grid-template-columns:1fr!important;}.q-text{font-size:13px;}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<div class="conn-status" id="connStatus">Connexion...</div>
+
+<script>
+const LABELS = ["A","B","C","D"];
+const MEDALS = ["🥇","🥈","🥉","4️⃣","5️⃣","6️⃣"];
+
+// ══════════════════════════════════════
+// CLIENT STATE
+// ══════════════════════════════════════
+let role = null;        // "host" | "team" | null
+let myTeamIdx = null;
+let myTeamInfo = null;
+let serverState = null;
+let phase = "entry";    // entry | host-pin | host-setup | team-pin | team-name | waiting | game | end
+let pinEntry = "";
+let pinError = "";
+let teamNameInput = "";
+let editingTi = -1;
+let hostPanelOpen = false;
+let cashInputVal = "";
+let numTeams = 3;
+let myTeamNameInput = "";
+
+// ══════════════════════════════════════
+// WEBSOCKET
+// ══════════════════════════════════════
+const proto = location.protocol === "https:" ? "wss:" : "ws:";
+const ws = new WebSocket(`${proto}//${location.host}`);
+
+ws.onopen = () => {
+  document.getElementById("connStatus").textContent = "Connecté";
+  document.getElementById("connStatus").classList.remove("off");
+};
+ws.onclose = () => {
+  document.getElementById("connStatus").textContent = "Déconnecté — rechargez";
+  document.getElementById("connStatus").classList.add("off");
+};
+ws.onerror = () => {
+  document.getElementById("connStatus").textContent = "Erreur réseau";
+  document.getElementById("connStatus").classList.add("off");
+};
+
+ws.onmessage = (evt) => {
+  const msg = JSON.parse(evt.data);
+
+  if (msg.type === "reset") { location.reload(); return; }
+
+  if (msg.type === "host-auth-ok") { role = "host"; phase = "host-setup"; render(); return; }
+  if (msg.type === "host-auth-fail") { pinError = "Code incorrect"; pinEntry = ""; render(); return; }
+
+  if (msg.type === "team-auth-ok") {
+    role = "team"; myTeamIdx = msg.teamIdx; myTeamInfo = msg.team;
+    phase = "team-name"; render(); return;
+  }
+  if (msg.type === "team-auth-fail") {
+    pinError = msg.reason === "already-used" ? "Code déjà utilisé" : "Code invalide";
+    pinEntry = ""; render(); return;
+  }
+
+  if (msg.type === "timer") {
+    updateTimerDisplay(msg.val, msg.done); return;
+  }
+
+  if (msg.type === "state") {
+    serverState = msg;
+    // Sync phase
+    if (msg.phase === "waiting" && phase !== "team-name") phase = "waiting";
+    if (msg.phase === "game") phase = "game";
+    if (msg.phase === "end") phase = "end";
+    render();
+  }
+};
+
+function send(obj) { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj)); }
+
+// ══════════════════════════════════════
+// TIMER DISPLAY (live update without full re-render)
+// ══════════════════════════════════════
+function updateTimerDisplay(val, done) {
+  const bar = document.getElementById("timerBar");
+  const num = document.getElementById("timerNum");
+  if (!bar || !num) return;
+  const pct = Math.max(0, (val / 45) * 100);
+  const color = val > 20 ? "#22b87a" : val > 10 ? "#f7934f" : "#e74c3c";
+  bar.style.width = pct + "%";
+  bar.style.background = color;
+  num.textContent = val + "s";
+  num.style.color = color;
+  // Also update host state display
+  const tspan = document.getElementById("hostTimerVal");
+  if (tspan) tspan.textContent = val + "s";
+}
+
+// ══════════════════════════════════════
+// ACTIONS
+// ══════════════════════════════════════
+// HOST
+function hostPinPress(d) {
+  if (pinEntry.length >= 4) return;
+  pinEntry += d;
+  if (pinEntry.length === 4) { send({ type:"host-auth", pin: pinEntry }); pinEntry = ""; }
+  render();
+}
+function hostPinDel() { if (pinEntry.length > 0) { pinEntry = pinEntry.slice(0,-1); render(); } }
+
+function hostCreateGame() { send({ type:"host-setup", numTeams }); }
+function hostStart() { send({ type:"host-start" }); }
+function hostReveal() { send({ type:"host-reveal" }); }
+function hostNext() { send({ type:"host-next" }); editingTi = -1; }
+function hostAddTime() { send({ type:"host-add-time" }); }
+function hostValidate(ti, ok, edited) { send({ type:"host-validate-cash", teamIdx:ti, ok, editedAnswer: edited||null }); }
+function hostRecheck(ti) { send({ type:"host-recheck", teamIdx:ti }); }
+function hostReset() { if(confirm("Recommencer une nouvelle partie ?")) send({ type:"host-reset" }); }
+
+// TEAM
+function teamPinPress(d) {
+  if (pinEntry.length >= 4) return;
+  pinEntry += d;
+  if (pinEntry.length === 4) { send({ type:"team-auth", code: pinEntry }); }
+  render();
+}
+function teamPinDel() { if (pinEntry.length > 0) { pinEntry = pinEntry.slice(0,-1); render(); } }
+
+function confirmTeamName() {
+  const name = myTeamNameInput.trim();
+  if (!name) return;
+  send({ type:"team-set-name", name });
+  phase = "waiting";
+  render();
+}
+
+function teamSelectMode(m) { send({ type:"team-select-mode", mode:m }); }
+function teamConfirmMode() { send({ type:"team-confirm-mode" }); }
+function teamCancelMode() { send({ type:"team-cancel-mode" }); }
+function teamChooseOpt(oi) { send({ type:"team-answer", answer:oi }); }
+function teamSubmitCash() {
+  const v = cashInputVal.trim();
+  if (!v) return;
+  send({ type:"team-answer", answer:v, cashText:v });
+}
+
+// ══════════════════════════════════════
+// RENDER
+// ══════════════════════════════════════
+function render() {
+  const app = document.getElementById("app");
+  if (phase === "entry") renderEntry(app);
+  else if (phase === "host-pin") renderPin(app, "Accès hôte", "Entrez votre code hôte", hostPinPress, hostPinDel);
+  else if (phase === "host-setup") renderHostSetup(app);
+  else if (phase === "team-pin") renderPin(app, "Rejoindre une équipe", "Saisissez le code reçu de l'hôte", teamPinPress, teamPinDel);
+  else if (phase === "team-name") renderTeamName(app);
+  else if (phase === "waiting") renderWaiting(app);
+  else if (phase === "game") renderGame(app);
+  else if (phase === "end") renderEnd(app);
+}
+
+function renderEntry(app) {
+  app.innerHTML = `
+    <div class="card">
+      <h1>Quiz Coran</h1>
+      <p>50 questions · Islam & Sciences islamiques</p>
+      <div class="entry-btns">
+        <div class="entry-btn" onclick="phase='team-pin';pinEntry='';pinError='';render()">
+          Rejoindre une équipe
+          <span class="sub">Saisir le code reçu de l'hôte</span>
+        </div>
+        <div class="entry-btn" onclick="phase='host-pin';pinEntry='';pinError='';render()">
+          Je suis l'hôte
+          <span class="sub">Configurer et lancer la partie</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+function renderPin(app, title, subtitle, onPress, onDel) {
+  const dots = [0,1,2,3].map(i=>`<div class="pin-dot${i<pinEntry.length?' filled':''}">${i<pinEntry.length?'●':''}</div>`).join("");
+  const pad = [1,2,3,4,5,6,7,8,9].map(n=>`<button class="pin-key" onclick="(${onPress.name})('${n}')">${n}</button>`).join("");
+  app.innerHTML = `
+    <div class="card">
+      <h2>${title}</h2><p>${subtitle}</p>
+      <div class="pin-dots">${dots}</div>
+      <div class="pin-pad">${pad}<button class="pin-key" onclick="${onDel.name}()">⌫</button><button class="pin-key" onclick="${onPress.name}('0')">0</button><div></div></div>
+      <div class="pin-error">${pinError}</div>
+      <button class="btn-secondary" onclick="phase='entry';pinEntry='';pinError='';render()">Retour</button>
+    </div>`;
+}
+
+function renderHostSetup(app) {
+  app.innerHTML = `
+    <div class="card">
+      <h2>Configuration hôte</h2>
+      <p>Définissez le nombre d'équipes et créez la partie.</p>
+      <label style="font-size:13px;font-weight:600;color:#444;display:block;text-align:left;margin-bottom:.4rem">Nombre d'équipes</label>
+      <select class="sel" onchange="numTeams=parseInt(this.value)">
+        <option value="2">2 équipes</option>
+        <option value="3" selected>3 équipes</option>
+        <option value="4">4 équipes</option>
+        <option value="5">5 équipes</option>
+        <option value="6">6 équipes</option>
+      </select>
+      <button class="btn-primary" onclick="hostCreateGame()">Créer la partie</button>
+    </div>`;
+}
+
+function renderTeamName(app) {
+  app.innerHTML = `
+    <div class="card">
+      <h2>Bienvenue !</h2>
+      <p>Choisissez le nom de votre équipe</p>
+      <input class="inp" placeholder="Nom de l'équipe..." maxlength="20"
+        oninput="myTeamNameInput=this.value"
+        onkeydown="if(event.key==='Enter')confirmTeamName()" autofocus/>
+      <button class="btn-primary" onclick="confirmTeamName()">Confirmer</button>
+    </div>`;
+  setTimeout(()=>{ const el=app.querySelector('.inp'); if(el)el.focus(); },80);
+}
+
+function renderWaiting(app) {
+  if (!serverState) {
+    app.innerHTML=`<div class="card"><h2>En attente...</h2><p>Connexion au serveur en cours...</p></div>`; return;
+  }
+  const teams = serverState.teams || [];
+  const slots = teams.map((t,i)=>`
+    <div class="team-slot">
+      <span class="slot-name" style="color:${t.color}">${t.name}</span>
+      <span class="slot-code">${t.code}</span>
+      <span class="tag ${t.ready?'tag-ready':'tag-wait'}">${t.ready?'Prête':'En attente'}</span>
+    </div>`).join("");
+  const allReady = teams.length > 0 && teams.every(t=>t.ready);
+
+  const hostSection = role === "host" ? `
+    <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid #eee">
+      <div style="font-size:11px;color:#aaa;text-transform:uppercase;letter-spacing:.04em;margin-bottom:.6rem">Codes des équipes</div>
+      <table class="code-tbl">
+        <tr><th>Équipe</th><th>Code</th><th>Statut</th></tr>
+        ${teams.map(t=>`<tr>
+          <td style="color:${t.color};font-weight:700">${t.name}</td>
+          <td><span class="code-pill">${t.code}</span></td>
+          <td>${t.ready?'<span class="tag tag-ready">Prête</span>':'<span class="tag tag-wait">En attente</span>'}</td>
+        </tr>`).join("")}
+      </table>
+      <div style="text-align:center;margin-top:1rem">
+        ${allReady
+          ? `<button class="btn-green" onclick="hostStart()">Lancer la partie !</button>`
+          : `<div style="font-size:12px;color:#aaa;margin-top:.5rem">En attente de toutes les équipes...</div>`}
+        <div style="margin-top:.8rem"><button class="btn-sm" onclick="hostReset()">Réinitialiser</button></div>
+      </div>
+    </div>` : "";
+
+  const joinBtn = role !== "host" ? `<div style="text-align:center;margin-top:.8rem">
+    <button class="btn-sm" onclick="phase='team-pin';pinEntry='';pinError='';render()">Changer de code</button>
+  </div>` : "";
+
+  app.innerHTML = `
+    <div class="card-wide">
+      <h2>Salle d'attente</h2>
+      <p style="text-align:center;font-size:13px;color:#888;margin-bottom:1rem">
+        ${role==="host" ? "Distribuez les codes. Les équipes rejoignent via leur écran." : "En attente du lancement par l'hôte..."}
+      </p>
+      ${slots}
+      ${joinBtn}
+      ${hostSection}
+    </div>`;
+}
+
+function renderGame(app) {
+  if (!serverState) { app.innerHTML=`<div class="card"><h2>Chargement...</h2></div>`; return; }
+  const st = serverState;
+  const teams = st.teams || [];
+  const q = st.question;
+  const timerPct = Math.max(0,(st.timerVal/45)*100);
+  const timerColor = st.timerVal>20?"#22b87a":st.timerVal>10?"#f7934f":"#e74c3c";
+
+  const scBar = `<div class="scores-bar" style="grid-template-columns:repeat(${teams.length},1fr)">` +
+    teams.map(t=>`<div class="sc-card"><div class="scn" style="color:${t.color}">${t.name}</div><div class="scv">${t.score}</div></div>`).join("") + `</div>`;
+
+  const proofBox = st.revealed ? `<div class="proof-box"><strong>Preuve :</strong> ${q.proof}</div>` : "";
+  const nextBtn = st.revealed && role==="host" ? `<div style="text-align:center;margin-bottom:.5rem"><button class="btn-green" onclick="hostNext()">${st.current<st.total-1?'Question suivante →':'Voir les résultats'}</button></div>` : "";
+
+  const cols = Math.min(teams.length, 3);
+  const cards = `<div class="teams-grid" style="grid-template-columns:repeat(${cols},minmax(0,1fr))">` +
+    teams.map((t,ti)=>renderTeamCard(t,ti,q,st.revealed,role==="host")).join("") + `</div>`;
+
+  const hostPanelHTML = role==="host" ? `
+    <div class="host-toggle"><button onclick="hostPanelOpen=!hostPanelOpen;render()">${hostPanelOpen?'Masquer panneau hôte':'Panneau hôte ▲'}</button></div>
+    ${hostPanelOpen ? renderHostPanel(teams, q, st) : ""}` : "";
+
+  app.innerHTML = `
+    <div class="game-header"><h1>Quiz Coran</h1><div class="prog">Q${st.current+1}/${st.total} · N°${st.qid}</div></div>
+    ${scBar}
+    <div class="timer-wrap"><div class="timer-bar" id="timerBar" style="width:${timerPct}%;background:${timerColor}"></div></div>
+    <div class="timer-num" id="timerNum" style="color:${timerColor}">${st.timerVal}s</div>
+    <div class="q-box"><div class="q-num">Question ${st.current+1}</div><div class="q-text">${q.q}</div></div>
+    ${proofBox}
+    ${cards}
+    ${nextBtn}
+    ${hostPanelHTML}`;
+}
+
+function renderTeamCard(t, ti, q, revealed, isHost) {
+  const s = t; // team object has mode, pending, hasAnswer, answer, validated, duoOpts
+  const isMyTeam = (role === "team" && ti === myTeamIdx);
+  let inner = "";
+
+  if (!s.mode && !s.pending) {
+    if (isMyTeam) {
+      inner = `<div>
+        <button class="mode-btn" onclick="teamSelectMode('cash')">Cash — réponse libre <span class="pts" style="color:#c0392b">5 pts</span></button>
+        <button class="mode-btn" onclick="teamSelectMode('square')">Carré — 4 choix <span class="pts" style="color:#2980b9">3 pts</span></button>
+        <button class="mode-btn" onclick="teamSelectMode('duo')">Duo — 2 choix <span class="pts" style="color:#27ae60">1 pt</span></button>
+      </div>`;
+    } else {
+      inner = `<div style="font-size:12px;color:#bbb;padding:6px 0">Choix du mode...</div>`;
+    }
+  } else if (s.pending && !s.mode) {
+    const lbls = {cash:"Cash — 5 pts", square:"Carré — 3 pts", duo:"Duo — 1 pt"};
+    if (isMyTeam) {
+      inner = `<div class="mode-confirm">
+        <p>Confirmer <strong>${lbls[s.pending]}</strong> ?</p>
+        <div class="confirm-row">
+          <button class="btn-canc" onclick="teamCancelMode()">Changer</button>
+          <button class="btn-conf" onclick="teamConfirmMode()">Confirmer</button>
+        </div>
+      </div>`;
+    } else {
+      inner = `<div style="font-size:12px;color:#bbb;padding:6px 0">En cours de choix...</div>`;
+    }
+  } else if (s.mode) {
+    const modeLbls = {cash:"Cash · 5 pts", square:"Carré · 3 pts", duo:"Duo · 1 pt"};
+    const lbl = `<span class="mode-lbl">${modeLbls[s.mode]}</span><br/>`;
+
+    if (!s.hasAnswer) {
+      if (isMyTeam) {
+        if (s.mode === "cash") {
+          inner = lbl + `<input class="cash-inp" placeholder="Votre réponse..." oninput="cashInputVal=this.value" onkeydown="if(event.key==='Enter')teamSubmitCash()"/>
+            <button class="cash-sub" onclick="teamSubmitCash()">Valider</button>`;
+        } else if (s.mode === "square") {
+          inner = lbl + q.opts.map((opt,oi)=>`<button class="opt-btn" onclick="teamChooseOpt(${oi})">${LABELS[oi]}. ${opt}</button>`).join("");
+        } else if (s.mode === "duo") {
+          const duo = s.duoOpts || [q.opts[q.ans], q.opts[(q.ans+1)%q.opts.length]];
+          inner = lbl + duo.map((opt,oi)=>`<button class="opt-btn" onclick="teamChooseOpt(${oi})">${LABELS[oi]}. ${opt}</button>`).join("");
+        }
+      } else {
+        inner = lbl + `<div style="font-size:12px;color:#bbb;padding:6px 0">En train de répondre...</div>`;
+      }
+    } else {
+      // Has answered
+      if (s.mode === "cash") {
+        const tag = revealed ? (s.validated===true?`<span class="tag tag-ok">Correct +5</span>`:`<span class="tag tag-ko">Incorrect</span>`) : `<span class="tag tag-wait">En attente hôte...</span>`;
+        inner = lbl + `<div style="font-size:13px;padding:6px 0;color:#333">${revealed&&s.answer?'« '+s.answer+' »':'Réponse envoyée...'}</div>${tag}`;
+      } else if (s.mode === "square") {
+        const btns = q.opts.map((opt,oi)=>{
+          let cls="opt-btn";
+          if(revealed){if(oi===q.ans)cls+=" correct";else if(s.answer!==null&&oi===s.answer)cls+=" wrong";}
+          else if(s.answer!==null&&oi===s.answer)cls+=" sel";
+          return `<button class="${cls}" disabled>${LABELS[oi]}. ${opt}</button>`;
+        }).join("");
+        const tag = revealed?(s.answer===q.ans?`<span class="tag tag-ok">Correct +3</span>`:`<span class="tag tag-ko">Incorrect</span>`):`<span class="tag tag-ans">Répondu</span>`;
+        inner = lbl+btns+tag;
+      } else if (s.mode === "duo") {
+        const duo = s.duoOpts || [];
+        const btns = duo.map((opt,oi)=>{
+          let cls="opt-btn";
+          if(revealed){if(opt===q.opts[q.ans])cls+=" correct";else if(s.answer!==null&&oi===s.answer)cls+=" wrong";}
+          else if(s.answer!==null&&oi===s.answer)cls+=" sel";
+          return `<button class="${cls}" disabled>${LABELS[oi]}. ${opt}</button>`;
+        }).join("");
+        const chosen = typeof s.answer==="number"&&duo[s.answer]?duo[s.answer]:s.answer;
+        const isOk = chosen===q.opts[q.ans];
+        const tag = revealed?(isOk?`<span class="tag tag-ok">Correct +1</span>`:`<span class="tag tag-ko">Incorrect</span>`):`<span class="tag tag-ans">Répondu</span>`;
+        inner = lbl+btns+tag;
+      }
+    }
+  }
+
+  return `<div class="t-card" style="border-top-color:${t.color}">
+    <div class="t-head"><span class="t-name" style="color:${t.color}">${t.name}</span><span class="t-score">${t.score} pts</span></div>
+    ${inner}
+  </div>`;
+}
+
+function renderHostPanel(teams, q, st) {
+  const allAnswered = teams.every(t=>t.hasAnswer);
+  const allCashOk = teams.every(t=>t.mode!=="cash"||(t.validated!==null&&t.validated!==undefined));
+  const canReveal = (allAnswered||st.timerDone) && allCashOk && !st.revealed;
+
+  const rows = teams.map((t,ti)=>{
+    if (!t.mode) return `<div class="h-row"><span class="h-mode">—</span><span class="h-team" style="color:${t.color}">${t.name}</span><span style="color:#bbb;font-size:12px">Choix du mode...</span></div>`;
+    let ans=`<span style="color:#bbb;font-size:12px">En attente...</span>`, act="";
+    if (t.hasAnswer) {
+      if (t.mode==="cash") {
+        if (editingTi===ti) {
+          ans=`<input class="h-inp" id="hed${ti}" value="${t.answer||''}" onkeydown="if(event.key==='Enter'){hostValidate(${ti},true,document.getElementById('hed${ti}').value);editingTi=-1;render()}"/>`;
+          act=`<button class="h-edit" onclick="hostValidate(${ti},true,document.getElementById('hed${ti}').value);editingTi=-1;render()">OK</button>`;
+        } else {
+          ans=`<span class="h-ans">« ${t.answer||'...'} »</span>`;
+          if (t.validated===null||t.validated===undefined) {
+            act=`<button class="h-edit" onclick="editingTi=${ti};render()">Modifier</button>
+              <button class="h-val" onclick="hostValidate(${ti},true)">Valider</button>
+              <button class="h-inv" onclick="hostValidate(${ti},false)">Invalider</button>`;
+          } else {
+            act=(t.validated?`<span class="tag tag-ok" style="font-size:10px">Validé</span>`:`<span class="tag tag-ko" style="font-size:10px">Invalidé</span>`)+
+              `<button class="h-edit" onclick="hostRecheck(${ti})">Revoir</button>`;
+          }
+        }
+      } else if (t.mode==="square") {
+        ans=`<span class="h-ans">${t.answer!==null?LABELS[t.answer]+'. '+q.opts[t.answer]:''}</span>`;
+      } else if (t.mode==="duo") {
+        const duo=t.duoOpts||[];
+        ans=`<span class="h-ans">${typeof t.answer==="number"&&duo[t.answer]?duo[t.answer]:t.answer||''}</span>`;
+      }
+    }
+    return `<div class="h-row"><span class="h-mode">${t.mode||'—'}</span><span class="h-team" style="color:${t.color}">${t.name}</span>${ans}${act}</div>`;
+  }).join("");
+
+  const revBtn = !st.revealed ? `<div class="rev-area">
+    <div class="timer-ctrl">
+      <span>Timer : <span id="hostTimerVal">${st.timerVal}</span>s</span>
+      <button class="btn-sm" onclick="hostAddTime()">+15s</button>
+    </div>
+    <button class="btn-green" ${canReveal?'':'disabled'} onclick="hostReveal()">Révéler les réponses + preuve</button>
+    ${!canReveal?`<div class="rev-hint">${!allAnswered&&!st.timerDone?'En attente des équipes / fin du timer...':!allCashOk?'Validez les réponses cash d\'abord':''}</div>`:''}
+  </div>` : `<div class="rev-area"><span class="tag tag-ok">Réponses révélées</span></div>`;
+
+  return `<div class="host-panel">
+    <h3>Panneau hôte</h3>
+    <div class="h-correct"><strong>Bonne réponse :</strong> ${q.opts[q.ans]}</div>
+    ${rows}${revBtn}
+  </div>`;
+}
+
+function renderEnd(app) {
+  if (!serverState) { app.innerHTML=`<div class="card"><h2>Fin de partie</h2></div>`; return; }
+  const teams = serverState.teams || [];
+  const sorted = [...teams].map((t,i)=>({...t,origIdx:i})).sort((a,b)=>b.score-a.score);
+  const rows = sorted.map((t,rank)=>`
+    <div class="f-row">
+      <span class="f-rank">${MEDALS[rank]||''}</span>
+      <span class="f-name" style="color:${t.color}">${t.name}</span>
+      <span class="f-pts">${t.score} pts</span>
+    </div>`).join("");
+  const resetBtn = role==="host" ? `<button class="btn-primary" style="margin-top:1.5rem" onclick="hostReset()">Nouvelle partie</button>` : `<p style="margin-top:1rem;font-size:13px;color:#888">En attente de l'hôte...</p>`;
+  app.innerHTML = `<div style="padding:2rem 0"><div class="final-card">
+    <h2>Résultats finaux</h2>${rows}${resetBtn}
+  </div></div>`;
+}
+
+render();
+</script>
+</body>
+</html>
